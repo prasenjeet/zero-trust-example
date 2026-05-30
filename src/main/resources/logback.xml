@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Reduce noise from the OpenZiti SDK internals -->
+    <logger name="org.openziti"         level="WARN"/>
+    <logger name="io.netty"             level="WARN"/>
+    <logger name="kotlinx.coroutines"   level="WARN"/>
+
+    <!-- Show application logs at INFO -->
+    <logger name="com.example.zerotrust" level="INFO"/>
+
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

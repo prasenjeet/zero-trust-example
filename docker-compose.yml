@@ -1,0 +1,54 @@
+version: "3.8"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Local Ziti Network — Zero Trust Demo
+#
+# Starts a self-contained Ziti controller + router using the official quickstart
+# image.  All demo identities, services, and policies live inside this
+# ephemeral network; nothing is exposed permanently.
+#
+# Usage:
+#   docker compose up -d            # start the network
+#   docker compose logs -f          # watch startup (takes ~30 s)
+#   bash scripts/setup-ziti-network.sh   # create identities, service, policies
+#   docker compose down -v          # tear down and delete all state
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Ziti Quickstart — bundles controller + edge-router in one container.
+  # The admin API is on :1280; the edge (client) port is on :8440.
+  # ---------------------------------------------------------------------------
+  ziti-quickstart:
+    image: openziti/quickstart:latest
+    container_name: ziti-quickstart
+    hostname: ziti-quickstart
+    environment:
+      ZITI_CTRL_ADVERTISED_ADDRESS: localhost
+      ZITI_CTRL_ADVERTISED_PORT: "1280"
+      ZITI_ROUTER_ADVERTISED_ADDRESS: localhost
+      ZITI_ROUTER_PORT: "8440"
+      ZITI_USER: admin
+      ZITI_PWD: admin
+    ports:
+      - "1280:1280"   # Controller management API
+      - "8440:8440"   # Edge router (clients connect here)
+    volumes:
+      - ziti-data:/persistent
+    networks:
+      - ziti-net
+    healthcheck:
+      test: ["CMD", "curl", "-sk", "https://localhost:1280/edge/client/v1/version"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  ziti-data:
+    driver: local
+
+networks:
+  ziti-net:
+    driver: bridge
